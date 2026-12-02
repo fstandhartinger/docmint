@@ -6,26 +6,26 @@ const { strictXfail } = require('./helpers/burst2-xfail');
 const { transport } = require('./helpers/burst2-transport');
 const { pdfFixture } = require('./helpers/burst2-pdf');
 
-test('XFAIL D2-1: the full IPv6 link-local prefix should be classified as private', async (t) => {
-  await strictXfail(t, 'D2-1', () => {
-    const api = transport();
-    assert.deepEqual(['fe81::1', 'fea0::1', 'febf::1'].map(api.isPrivateAddress), [true, true, true]);
-  });
+test('D2-1: the full IPv6 link-local prefix is classified as private', () => {
+  const api = transport();
+  assert.deepEqual(['fe80::1', 'fe81::1', 'fea0::1', 'febf::1'].map(api.isPrivateAddress), [true, true, true, true]);
+  assert.deepEqual(['fec0::1', 'ff02::1', '64:ff9b::a9fe:a9fe', '2002:a9fe:a9fe::', '::7f00:1', '::ffff:a9fe:a9fe'].map(api.isPrivateAddress), [true, true, true, true, true, true]);
+  assert.deepEqual(['2606:4700::6810:84e5', '::ffff:808:808'].map(api.isPrivateAddress), [false, false]);
 });
 
-test('XFAIL D2-2: a scratch-directory creation failure should release the acquired PDF slot', async (t) => {
+test('D2-2: a scratch-directory creation failure releases the acquired PDF slot', async () => {
   const failure = new Error('synthetic ENOSPC');
   const f = pdfFixture({ mkdtemp: async () => { throw failure; } });
   await assert.rejects(f.api.toPdf(Buffer.from('fixture'), 'docx'), (error) => error === failure);
-  await strictXfail(t, 'D2-2', () => assert.equal(f.api.stats().active, 0));
+  assert.equal(f.api.stats().active, 0);
 });
 
-test('XFAIL D2-3: a completed PDF probe should dispose its pending timeout', async (t) => {
+test('D2-3: a completed PDF probe disposes its pending timeout', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const f = pdfFixture();
   assert.deepEqual(await f.api.probe(), { available: true, version: null });
   t.mock.timers.tick(10000);
-  await strictXfail(t, 'D2-3', () => assert.equal(f.calls.filter((call) => call[0] === 'kill').length, 0));
+  assert.equal(f.calls.filter((call) => call[0] === 'kill').length, 0);
 });
 
 test('strict expected-failure adapter rejects an unexpected pass', async () => {

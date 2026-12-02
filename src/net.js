@@ -42,13 +42,50 @@ function isPrivateIpv4(ip) {
   return false;
 }
 
+/**
+ * IPv6 ranges that are never a public webhook receiver. Prefix matching on the
+ * text form is not enough: fe80::/10 covers fe80:: to febf::, and an address
+ * can be written in several equivalent ways. BlockList compares the parsed bits.
+ *
+ * Translation and tunnel prefixes (NAT64, 6to4, Teredo, IPv4-compatible) are
+ * refused outright: each can carry an IPv4 address inside it, and no real
+ * webhook receiver needs one. IPv4-mapped addresses are unwrapped and judged
+ * by the IPv4 rules instead.
+ */
+const PRIVATE_IPV6 = new net.BlockList();
+for (const [prefix, bits] of [
+  ['::', 96],            // unspecified, loopback and deprecated IPv4-compatible
+  ['64:ff9b::', 96],     // NAT64 well-known prefix
+  ['64:ff9b:1::', 48],   // NAT64 local-use prefix
+  ['100::', 64],         // discard-only
+  ['2001::', 32],        // Teredo
+  ['2001:db8::', 32],    // documentation
+  ['2002::', 16],        // 6to4
+  ['fc00::', 7],         // unique local
+  ['fe80::', 10],        // link-local
+  ['fec0::', 10],        // deprecated site-local
+  ['ff00::', 8],         // multicast
+]) PRIVATE_IPV6.addSubnet(prefix, bits, 'ipv6');
+const IPV4_MAPPED = new net.BlockList();
+IPV4_MAPPED.addSubnet('::ffff:0:0', 96, 'ipv6');
+
 function isPrivateIpv6(ip) {
-  const s = ip.toLowerCase();
-  if (s === '::1' || s === '::') return true;
-  if (s.startsWith('fe80') || s.startsWith('fc') || s.startsWith('fd')) return true;
-  // ::ffff:169.254.169.254 is the metadata endpoint wearing a hat.
-  if (s.startsWith('::ffff:')) return isPrivateIpv4(s.slice(7));
-  return false;
+  try {
+    if (IPV4_MAPPED.check(ip, 'ipv6')) {
+      // ::ffff:169.254.169.254 is the metadata endpoint wearing a hat. The URL
+      // parser rewrites it to ::ffff:a9fe:a9fe, so read the last 32 bits back.
+      const tail = ip.slice(ip.lastIndexOf(':') + 1);
+      if (net.isIPv4(tail)) return isPrivateIpv4(tail);
+      const groups = ip.toLowerCase().split(':');
+      const hi = parseInt(groups[groups.length - 2], 16);
+      const lo = parseInt(groups[groups.length - 1], 16);
+      if (!Number.isInteger(hi) || !Number.isInteger(lo)) return true;
+      return isPrivateIpv4([hi >> 8, hi & 255, lo >> 8, lo & 255].join('.'));
+    }
+    return PRIVATE_IPV6.check(ip, 'ipv6');
+  } catch {
+    return true;
+  }
 }
 
 /** Unknown shapes are treated as private: refusing something reachable is a bug report, allowing something internal is an incident. */

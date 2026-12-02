@@ -395,6 +395,10 @@ function formatWithPattern(date, pattern, locale, timeZone) {
     hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
   }).formatToParts(date)) parts[p.type] = p.value;
 
+  // Some ICU builds (Node 20 included) report midnight as hour "24" under
+  // hour12:false. Normalise once so HH, hh and AM/PM all agree.
+  if (parts.hour === '24') parts.hour = '00';
+  const hour = Number(parts.hour);
   const named = (opt) => new Intl.DateTimeFormat(locale, { ...opt, timeZone }).format(date);
 
   return pattern.replace(/YYYY|YY|MMMM|MMM|MM|DDDD|dddd|DDD|ddd|DD|HH|hh|mm|ss|A|a/g, (t) => {
@@ -407,12 +411,12 @@ function formatWithPattern(date, pattern, locale, timeZone) {
       case 'DDDD': case 'dddd': return named({ weekday: 'long' });
       case 'DDD': case 'ddd': return named({ weekday: 'short' });
       case 'DD': return parts.day;
-      case 'HH': return parts.hour === '24' ? '00' : parts.hour;
-      case 'hh': return D2(((Number(parts.hour) % 12) || 12));
+      case 'HH': return parts.hour;
+      case 'hh': return D2((hour % 12) || 12);
       case 'mm': return parts.minute;
       case 'ss': return parts.second;
-      case 'A': return Number(parts.hour) < 12 ? 'AM' : 'PM';
-      case 'a': return Number(parts.hour) < 12 ? 'am' : 'pm';
+      case 'A': return hour < 12 ? 'AM' : 'PM';
+      case 'a': return hour < 12 ? 'am' : 'pm';
       default: return t;
     }
   });
