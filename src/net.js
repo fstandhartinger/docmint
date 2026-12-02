@@ -55,6 +55,7 @@ function isPrivateIpv4(ip) {
 const PRIVATE_IPV6 = new net.BlockList();
 for (const [prefix, bits] of [
   ['::', 96],            // unspecified, loopback and deprecated IPv4-compatible
+  ['::ffff:0:0:0', 96],  // IPv4-translated
   ['64:ff9b::', 96],     // NAT64 well-known prefix
   ['64:ff9b:1::', 48],   // NAT64 local-use prefix
   ['100::', 64],         // discard-only
