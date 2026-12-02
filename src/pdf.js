@@ -126,7 +126,14 @@ async function toPdf(buffer, format, opts = {}) {
   await acquire();
   const queuedMs = Math.round(Number(process.hrtime.bigint() - queueStart) / 1e5) / 10;
 
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'docmint-'));
+  let dir;
+  try {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'docmint-'));
+  } catch (e) {
+    // The slot is ours from acquire() on; a failed mkdtemp must not keep it.
+    release();
+    throw e;
+  }
   const inPath = path.join(dir, `doc.${format}`);
   const outPath = path.join(dir, 'doc.pdf');
   const started = process.hrtime.bigint();
@@ -258,10 +265,13 @@ async function probe() {
   return new Promise((resolve) => {
     const child = spawn(config.sofficeBin, ['--version'], { stdio: ['ignore', 'pipe', 'ignore'] });
     let out = '';
+    let timer = null;
+    const finish = (result) => { clearTimeout(timer); resolve(result); };
     child.stdout.on('data', (d) => { out += d.toString(); });
-    child.on('error', () => resolve({ available: false, version: null }));
-    child.on('close', (code) => resolve({ available: code === 0, version: out.trim() || null }));
-    setTimeout(() => { child.kill('SIGKILL'); resolve({ available: false, version: null }); }, 10000);
+    child.on('error', () => finish({ available: false, version: null }));
+    child.on('close', (code) => finish({ available: code === 0, version: out.trim() || null }));
+    timer = setTimeout(() => { child.kill('SIGKILL'); resolve({ available: false, version: null }); }, 10000);
+    timer.unref();
   });
 }
 
