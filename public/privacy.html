@@ -211,9 +211,15 @@
 
 <h2>4. Email</h2>
 <p>DocMint sends exactly one kind of email: a transactional password-reset link, and only when you
-   ask for one. The mail is handed to a Postfix relay running on the same server as the application,
-   which forwards it over authenticated TLS to Google's Gmail SMTP service. There is no newsletter,
-   no marketing mail and no confirmation email.</p>
+   ask for one. There is no newsletter, no marketing mail and no confirmation email.</p>
+<p>We use Resend during the transition to Amazon Simple Email Service (Amazon SES), provided under
+  our agreement with Amazon Web Services EMEA SARL (Luxembourg). Both providers receive the
+  recipient address and message. Once the service uses Amazon SES, mail is sent through the
+  Frankfurt, Germany region. Amazon Web Services processes the recipient address, the message
+  including the reset link, and delivery information. AWS lists AMCS LLC (USA) as a subprocessor
+  for SES. The <a href="https://aws.amazon.com/service-terms/">AWS service terms</a> incorporate
+  the AWS Data Processing Addendum and applicable EU Standard Contractual Clauses. See the
+  <a href="https://aws.amazon.com/compliance/sub-processors/">AWS subprocessor list</a>.</p>
 
 <h2>5. Outbound requests</h2>
 <p><strong>DocMint never downloads content referenced by URL in your data.</strong> An image
@@ -223,11 +229,12 @@
    connections are the password-reset mail described above and Stripe API calls for billing.</p>
 
 <h2>6. Processors</h2>
-<p>Three companies process data on behalf of this service:</p>
+<p>The following companies process data on behalf of this service:</p>
 <table>
   <tr><th>Processor</th><th>What they do</th><th>Where</th></tr>
   <tr><td>Hetzner Online GmbH</td><td>Rents the dedicated server on which the application and the PostgreSQL database both run.</td><td>EU</td></tr>
-  <tr><td>Google Ireland Limited</td><td>Delivers the password-reset email through its Gmail SMTP service; the reset link is the only mail this service sends. Google's own terms state that in the EEA and Switzerland its services are provided by Google Ireland Limited, Gordon House, Barrow Street, Dublin 4.</td><td>Ireland / worldwide (Google states it maintains servers around the world and that information may be processed outside the country where you live)</td></tr>
+  <tr><td>Resend</td><td>Delivers password-reset email during the transition to Amazon SES.</td><td>See <a href="https://resend.com/legal/dpa">Resend’s Data Processing Addendum</a>.</td></tr>
+  <tr><td>Amazon Web Services EMEA SARL</td><td>Delivers password-reset email through Amazon SES.</td><td>Frankfurt sending region, with processing and transfers as described under Email.</td></tr>
   <tr><td>Stripe, Inc.</td><td>Takes payments, stores card details and hosts the checkout and customer-portal pages. Stripe is the controller for the card data itself.</td><td>Ireland / United States</td></tr>
 </table>
 <p>LibreOffice, used for the optional PDF conversion, runs as a local process on the same server. It

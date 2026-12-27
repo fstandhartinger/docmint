@@ -1,5 +1,7 @@
 'use strict';
 
+const { sesRecoveryTransport } = require('./recovery-ses');
+
 const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const { query, tx } = require('./db');
@@ -42,7 +44,8 @@ async function forgot(email, { product, sendMail } = {}) {
     throw new ApiError(400, 'invalid_email', 'Enter a valid email address.');
   }
   const apiKey = process.env.MINT_RECOVERY_RESEND_API_KEY?.trim();
-  if (!sendMail && !apiKey) {
+  const useSes = process.env.MINT_RECOVERY_TRANSPORT === 'ses';
+  if (!sendMail && !useSes && !apiKey) {
     throw new ApiError(503, 'recovery_unavailable', 'Email delivery is temporarily unavailable. Please try again shortly.');
   }
   const address = email.trim().toLowerCase();
@@ -68,7 +71,9 @@ async function forgot(email, { product, sendMail } = {}) {
       };
       await client.query(`UPDATE accounts SET reset_token_hash = $2, reset_expires_at = now() + interval '30 minutes', reset_requested_at = now() WHERE id = $1`, [account.id, digest(token)]);
       try {
-        await (sendMail ? sendMail(mail) : sendRecoveryMail(apiKey, mail));
+        if (sendMail) await sendMail(mail);
+        else if (useSes) await sesRecoveryTransport().sendMail(mail);
+        else await sendRecoveryMail(apiKey, mail);
       } catch (error) {
         deliveryFailed = true;
         throw error;
