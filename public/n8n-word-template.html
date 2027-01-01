@@ -133,7 +133,8 @@
 <p class="lede">This page answers the question completely, including the two routes that do not
 involve us. It is written by the people who build DocMint, so the recommendation at the end is not
 neutral — but the facts are checkable, and where a route is better than ours we say so. Everything
-here was verified on <b>29 August 2026</b>.</p>
+here was verified on <b>29 August 2026</b>; the package versions and install steps were checked again on
+<b>1 January 2027</b>.</p>
 
 <h2 id="nocore">n8n has no core node for this</h2>
 
@@ -161,7 +162,7 @@ templating library yourself inside a Code node.</p>
 
 <h2 id="node">Route 1: the community node</h2>
 
-<p><a href="https://www.npmjs.com/package/n8n-nodes-docmint" rel="noopener"><code>n8n-nodes-docmint</code></a> is on npm — version <b>0.2.1</b>, published 4 September 2026. It is the official node for this service: we build and run DocMint and we publish the package. It exposes three
+<p><a href="https://www.npmjs.com/package/n8n-nodes-docmint" rel="noopener"><code>n8n-nodes-docmint</code></a> is on npm — version <b>0.2.3</b>, published 15 October 2026. It is the official node for this service: we build and run DocMint and we publish the package. It exposes three
 resources:</p>
 
 <ul>
@@ -183,14 +184,16 @@ in blind. There is still a raw-JSON toggle for when a whole object arrives from 
 different requirements:</p>
 
 <div class="note">
-<p><b>Self-hosted n8n: available now.</b> Settings &rarr; Community nodes &rarr; Install, enter
-<code>n8n-nodes-docmint</code>. Or set
-<code>N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true</code> and install from npm in the usual way.
-This works today.</p>
-<p><b>n8n Cloud: available now.</b> n8n published version 0.2.1 in its verified community-node
-registry on 4 September 2026. In the Nodes panel, open <i>More from the community</i>, find DocMint
+<p><b>Self-hosted n8n: available now.</b> Install it from the Nodes panel as described for Cloud below,
+or go to Settings &rarr; Community nodes &rarr; Install and enter <code>n8n-nodes-docmint</code>. If
+your instance runs in queue mode, n8n asks you to
+<a href="https://docs.n8n.io/integrations/community-nodes/installation/manual-install/" rel="noopener">install
+it by hand</a>: run <code>npm i n8n-nodes-docmint</code> in <code>~/.n8n/nodes</code>, then restart
+n8n.</p>
+<p><b>n8n Cloud: available now.</b> n8n lists version 0.2.3 in its verified community-node
+registry, published there on 15 October 2026. In the Nodes panel, open <i>More from the community</i>, find DocMint
 and install it with one click. n8n permits owners and admins to install verified nodes; members
-need one of them to do this. Cloud serves 0.2.1; npm serves 0.2.1.</p>
+need one of them to do this. Cloud serves 0.2.3; npm serves 0.2.3.</p>
 </div>
 
 <p>Then add a credential: <b>DocMint API</b>, with a key that starts <code>dm_live_</code>. A key is
@@ -277,7 +280,7 @@ from 29 August 2026, abridged:</p>
 <code>price</code> lives inside <code>items</code>, and the response says so.</p>
 
 <p>And when the data is wrong anyway, the render fails loudly instead of quietly. Measured live
-today, with <code>price</code> missing from a line item:</p>
+on 29 August 2026, with <code>price</code> missing from a line item:</p>
 
 <div class="code"><pre><code>HTTP 422 — no document, and the credit is refunded
 
@@ -317,7 +320,7 @@ verdict attached. MailMint&rsquo;s and DocMint&rsquo;s nodes are both verified a
 and self-hosted n8n.</p>
 
 <p>Some honest limits before you build on this: DocMint runs on one small dedicated Hetzner server in the EU
-with no SLA and no SOC 2 report, PDF conversion runs one at a time (1,346 ms server-side, measured today,
+with no SLA and no SOC 2 report, PDF conversion runs one at a time (1,346 ms server-side, measured on 29 August 2026,
 so bursts queue rather than slow), the free tier is 30 documents a month, and there are no team
 seats. The full list is on <a href="/#honest">the home page</a> under "What DocMint does not do
 yet". Measured the same day: five consecutive <code>.docx</code> renders at 10 ms server-side,
